@@ -12,4 +12,5 @@ import java.util.Optional;
 @Repository
 public interface ProductRepository extends JpaRepository<Products,Long> {
     Page<Products> findByCategoryId(Long id, Pageable pageable);
+    boolean existsByCategoryId(Long id);
 }

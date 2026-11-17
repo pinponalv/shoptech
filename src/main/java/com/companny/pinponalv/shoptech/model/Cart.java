@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "carts")
@@ -22,5 +23,5 @@ public class Cart {
     @OneToMany
     @JoinTable(name = "cart_items", joinColumns = @JoinColumn(name = "cart_id"),
     inverseJoinColumns = @JoinColumn(name = "cartItems_id"))
-    private CartItems items;
+    private List<CartItems> items;
 }

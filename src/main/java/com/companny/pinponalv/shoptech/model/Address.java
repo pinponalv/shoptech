@@ -28,4 +28,9 @@ public class Address {
     private String number;
     @Column(nullable = false)
     private String description;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserSec user;
+
 }

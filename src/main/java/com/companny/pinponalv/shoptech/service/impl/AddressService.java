@@ -28,14 +28,7 @@ public class AddressService implements IAddressService {
         address.setDescription(addressRequest.description());
 
         Address savedAddress = addressRepository.save(address);
-        return new AddressResponse(
-                savedAddress.getStreet(),
-                savedAddress.getCity(),
-                savedAddress.getState(),
-                savedAddress.getZip(),
-                savedAddress.getNumber(),
-                savedAddress.getDescription()
-        );
+        return toAddressResponse(savedAddress);
     }
 
     @Override
@@ -64,14 +57,7 @@ public class AddressService implements IAddressService {
 
         Address savedAddress = addressRepository.save(address);
 
-        return new AddressResponse(
-                savedAddress.getStreet(),
-                savedAddress.getCity(),
-                savedAddress.getState(),
-                savedAddress.getZip(),
-                savedAddress.getNumber(),
-                savedAddress.getDescription()
-        );
+        return toAddressResponse(savedAddress);
     }
 
     @Override
@@ -95,15 +81,7 @@ public class AddressService implements IAddressService {
     @Override
     public AddressResponse getAddress(Long id) {
         Address address = addressRepository.findById(id).orElseThrow( () -> new RuntimeException("Address not found!") );
-
-        return new  AddressResponse(
-                address.getStreet(),
-                address.getCity(),
-                address.getState(),
-                address.getZip(),
-                address.getNumber(),
-                address.getDescription()
-        );
+        return toAddressResponse(address);
     }
 
     @Override
@@ -112,5 +90,16 @@ public class AddressService implements IAddressService {
             throw new RuntimeException("Address not found!");
         }
         addressRepository.deleteById(id);
+    }
+
+    private AddressResponse toAddressResponse(Address address){
+        return new AddressResponse(
+                address.getStreet(),
+                address.getCity(),
+                address.getState(),
+                address.getZip(),
+                address.getNumber(),
+                address.getDescription()
+        );
     }
 }

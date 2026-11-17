@@ -15,16 +15,15 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 public class OrderItems {
-
-    //TODO: FALTA GENRAR RELACIONES ENTRE MIS ENTIDADES
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinTable(name = "orderItems_product",  joinColumns = @JoinColumn(name = "orderitems_id"),
     inverseJoinColumns = @JoinColumn(name = "product_id"))
     private Products products;
+
     @Column(nullable = false)
     private Integer quantity;
     @Column(nullable = false)

@@ -1,7 +1,16 @@
 package com.companny.pinponalv.shoptech.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
+@Entity
+@Table(name = "cart-items")
+@AllArgsConstructor
+@NoArgsConstructor
+@Setter @Getter
 public class CartItems {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

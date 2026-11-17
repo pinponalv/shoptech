@@ -18,11 +18,15 @@ public class Ticket {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     @Column(unique = true)
     private String code;
+
     @OneToOne
-    @Column(unique = true)
+    @JoinTable(name = "ticket-order", joinColumns = @JoinColumn(name = "ticket_id"),
+    inverseJoinColumns = @JoinColumn(name = "order_id"))
     private Orders order;
+
     @Column(nullable = false)
     private BigDecimal total;
     //Uso instant para saber en que momento sucede algo independientemente de la zona horaria

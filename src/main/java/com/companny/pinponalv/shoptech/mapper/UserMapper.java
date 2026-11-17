@@ -7,6 +7,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = RoleMapper.class)
 public interface UserMapper {
-    @Mapping(target = "password", ignore = true)
+    //No es necesario porque no lo tengo en el response
+    //@Mapping(target = "password", ignore = true)
     UserResponse toResponse(UserSec user);
 }

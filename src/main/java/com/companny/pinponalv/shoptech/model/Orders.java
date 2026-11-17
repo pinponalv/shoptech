@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Entity
 @Table(name = "orders")
@@ -27,8 +28,9 @@ public class Orders {
     private BigDecimal totalPrice;
     @Enumerated(EnumType.STRING)
     private Status status;
+
     @OneToMany
     @JoinTable(name = "orders_orderitems", joinColumns = @JoinColumn(name = "orders_id"),
     inverseJoinColumns = @JoinColumn(name = "orderItems_id"))
-    private OrderItems orderItems;
+    private List<OrderItems> orderItems;
 }

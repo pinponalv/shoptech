@@ -4,7 +4,9 @@ import com.companny.pinponalv.shoptech.dto.CategoryRequest;
 import com.companny.pinponalv.shoptech.dto.CategoryResponse;
 import com.companny.pinponalv.shoptech.model.Categorys;
 import com.companny.pinponalv.shoptech.repository.CategorysRepository;
+import com.companny.pinponalv.shoptech.repository.ProductRepository;
 import com.companny.pinponalv.shoptech.service.ICategoryService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,28 +17,33 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CategoryService implements ICategoryService {
     private final CategorysRepository categorysRepository;
+    private final ProductRepository productRepository;
 
     @Override
     public CategoryResponse addCategory(CategoryRequest request) {
-        Categorys category = new Categorys();
-        category.setName(request.name());
-        Categorys saved = categorysRepository.save(category);
+        if(categorysRepository.existsByName(request.name())){
+            throw new IllegalStateException("Ya existe una categoria con este nombre");
+        }
 
-        return new CategoryResponse(
-                saved.getId(),
-                saved.getName()
-        );
+        Categorys category = new Categorys();
+        category.setName(request.name().trim());
+
+        Categorys saved = categorysRepository.save(category);
+        return toCategoryResponse(saved);
     }
 
+    @Transactional
     @Override
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
         Categorys category = categorysRepository.findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
-        category.setName(request.name());
+
+        if(!category.getName().equals(request.name()) && categorysRepository.existsByName(request.name())){
+            throw new IllegalStateException("Ya existe una categoria con ese nombre");
+        }
+
+        category.setName(request.name().trim());
         Categorys saved = categorysRepository.save(category);
-        return new  CategoryResponse(
-                saved.getId(),
-                saved.getName()
-        );
+        return toCategoryResponse(saved);
     }
 
     @Override
@@ -57,17 +64,27 @@ public class CategoryService implements ICategoryService {
     public CategoryResponse getCategory(Long id) {
         Categorys category = categorysRepository
                 .findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
-        return new  CategoryResponse(
-                category.getId(),
-                category.getName()
-        );
+        return toCategoryResponse(category);
     }
 
+    @Transactional
     @Override
     public void deleteCategory(Long id) {
         if(!categorysRepository.existsById(id)){
             throw new RuntimeException("Category not found!");
         }
+
+        if(productRepository.existsByCategoryId(id)){
+            throw new IllegalStateException("No se puede eliminar una categoría con productos asociados");
+        }
+
         categorysRepository.deleteById(id);
+    }
+
+    private CategoryResponse toCategoryResponse(Categorys categorys){
+        return new CategoryResponse(
+                categorys.getId(),
+                categorys.getName()
+        );
     }
 }

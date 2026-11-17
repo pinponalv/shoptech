@@ -42,9 +42,7 @@ public class UserSec {
     private Set<Roles> roles = new HashSet<>();
 
     //quiero que me cargue todos las direcciones ya que no me afectara tanto al rendimiento, son datos chicos
-    @OneToMany(fetch = FetchType.EAGER)
-    @JoinTable(name = "user_address", joinColumns = @JoinColumn(name = "user_id"),
-    inverseJoinColumns = @JoinColumn(name = "address_id"))
+    @OneToMany(mappedBy = "user")
     private List<Address> address;
 
     @OneToMany(fetch = FetchType.LAZY)
