@@ -28,7 +28,7 @@ public class RolesService implements IRolesService {
         Roles role = new Roles();
 
         role.setRole(roleRequest.role());
-        role.setPermissionsList(resolvePermissions(roleRequest.permissions()));
+        role.setPermissions(resolvePermissions(roleRequest.permissions()));
         Roles saved = rolesRepository.save(role);
 
         return toRoleResponse(saved);
@@ -45,7 +45,7 @@ public class RolesService implements IRolesService {
         }
 
         if(roleRequest.permissions() != null) {
-            role.setPermissionsList(resolvePermissions(roleRequest.permissions()));
+            role.setPermissions(resolvePermissions(roleRequest.permissions()));
         }
 
         Roles saved = rolesRepository.save(role);
@@ -92,7 +92,7 @@ public class RolesService implements IRolesService {
 
     private RoleResponse toRoleResponse(Roles roles) {
         Set<PermissionResponse> permissionList = new HashSet<>();
-        for(Permission permission: roles.getPermissionsList()){
+        for(Permission permission: roles.getPermissions()){
             permissionList.add(new PermissionResponse(
                     permission.getId(),
                     permission.getPermissionName()

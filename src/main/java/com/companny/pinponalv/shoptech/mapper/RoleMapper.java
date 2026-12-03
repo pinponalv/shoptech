@@ -7,5 +7,5 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", uses = PermissionMapper.class)
 public interface RoleMapper {
-    RoleResponse toResponse(Roles role);
+    RoleResponse toResponse(Roles roles);
 }

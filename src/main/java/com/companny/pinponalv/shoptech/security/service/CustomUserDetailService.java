@@ -54,7 +54,7 @@ public class CustomUserDetailService implements UserDetailsService {
          * que por cada permiso que encuentre lo agregue al authorityList haciendo una conversion a
          * SimpleGrantedAuthority apartir del nombre del permiso que trae
          * **/
-        user.getRoles().stream().flatMap(role -> role.getPermissionsList()
+        user.getRoles().stream().flatMap(role -> role.getPermissions()
                 .stream()).forEach(permission -> authoritiesList
                 .add(new SimpleGrantedAuthority(permission.getPermissionName())));
 
@@ -84,8 +84,8 @@ public class CustomUserDetailService implements UserDetailsService {
     }
 
     public AuthResponse loginUser(AuthLoginRequest authLoginRequest) {
-        String email = authLoginRequest.getEmail();
-        String password = authLoginRequest.getPassword();
+        String email = authLoginRequest.email();
+        String password = authLoginRequest.password();
 
         Authentication authentication = authenticate(email, password);
 

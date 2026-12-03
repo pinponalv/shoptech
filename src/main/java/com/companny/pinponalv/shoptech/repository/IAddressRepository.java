@@ -9,6 +9,6 @@ import java.util.Optional;
 
 @Repository
 public interface IAddressRepository extends JpaRepository<Address, Long> {
-    List<Address> findByUserEmail(String email);
-    Optional<Address> finByIdAndUserEmail(Long id, String email);
+    Optional<Address> findByUserEmail(String email);
+    boolean existsByUserEmail(String email);
 }
