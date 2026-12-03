@@ -9,16 +9,13 @@ import com.companny.pinponalv.shoptech.model.Products;
 import com.companny.pinponalv.shoptech.repository.CategorysRepository;
 import com.companny.pinponalv.shoptech.repository.ProductRepository;
 import com.companny.pinponalv.shoptech.service.IProductService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -40,23 +37,9 @@ public class ProductService implements IProductService {
         product.setAvailable(true);
         product.setStock(request.stock());
         product.setCategory(category);
+        product.setProductImageUrl(cloudinaryService.uploadImage(file));
 
-        String productPoster = cloudinaryService.uploadImage(file);
-        product.setProductImageUrl(productPoster);
-
-        Products savedProduct = productRepository.save(product);
-
-        return new ProductsResponse(
-                savedProduct.getId(),
-                savedProduct.getName(),
-                savedProduct.getDescription(),
-                savedProduct.getPrice(),
-                savedProduct.getSku(),
-                savedProduct.getAvailable(),
-                savedProduct.getStock(),
-                savedProduct.getProductImageUrl(),
-                savedProduct.getCategory()
-        );
+        return toProductResponse(productRepository.save(product));
     }
 
     /*findById carga el producto.
@@ -88,50 +71,44 @@ public class ProductService implements IProductService {
             product.setCategory(resolveCategorys(request.id()));
         }
 
-        Products savedProduct = productRepository.save(product);
-
-
-        return new  ProductsResponse(
-                savedProduct.getId(),
-                savedProduct.getName(),
-                savedProduct.getDescription(),
-                savedProduct.getPrice(),
-                savedProduct.getSku(),
-                savedProduct.getAvailable(),
-                savedProduct.getStock(),
-                savedProduct.getProductImageUrl(),
-                savedProduct.getCategory()
-        );
+        return toProductResponse(productRepository.save(product));
     }
 
     @Override
     public Page<ProductsResponse> findAllProducts(Pageable pageable) {
-        Page<Products> products = productRepository.findAll(pageable);
-        List<ProductsResponse> rsponseDTO = new ArrayList<>();
-
-        for(Products product : products.getContent()){
-            ProductsResponse response = new ProductsResponse(
-                    product.getId(),
-                    product.getName(),
-                    product.getDescription(),
-                    product.getPrice(),
-                    product.getSku(),
-                    product.getAvailable(),
-                    product.getStock(),
-                    product.getProductImageUrl(),
-                    product.getCategory()
-            );
-            rsponseDTO.add(response);
-
-        }
-        return new PageImpl<>(rsponseDTO, pageable, products.getTotalElements());
+        return productRepository.findAll(pageable).map(this::toProductResponse);
     }
 
     @Override
     public ProductsResponse findProductById(Long id) {
         Products product = productRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Product not found"));
+        return toProductResponse(product);
+    }
 
+    @Override
+    public Page<ProductsResponse> findAllProductsByCategory(Pageable pageable, Long id) {
+        if(!categorysRepository.existsById(id)){
+            throw new RuntimeException("Category not found");
+        }
+
+        return productRepository.findByCategoryId(id, pageable).map(this::toProductResponse);
+    }
+
+    @Override
+    public void deleteProductById(Long id) {
+        if(!productRepository.existsById(id)){
+            throw new RuntimeException("Product not found");
+        }
+        productRepository.deleteById(id);
+    }
+
+    private Categorys resolveCategorys(CategoryIdRequest category){
+        return categorysRepository.findById(category.id())
+                .orElseThrow(() -> new RuntimeException("Category not found"));
+    }
+
+    private ProductsResponse toProductResponse(Products product){
         return new ProductsResponse(
                 product.getId(),
                 product.getName(),
@@ -143,39 +120,5 @@ public class ProductService implements IProductService {
                 product.getProductImageUrl(),
                 product.getCategory()
         );
-    }
-
-    @Override
-    public Page<ProductsResponse> findAllProductsByCategory(Pageable pageable, Long id) {
-        if(!categorysRepository.existsById(id)){
-            throw new RuntimeException("Category not found");
-        }
-
-        return productRepository.findByCategoryId(id, pageable)
-                .map(product -> new ProductsResponse(
-                        product.getId(),
-                        product.getName(),
-                        product.getDescription(),
-                        product.getPrice(),
-                        product.getSku(),
-                        product.getAvailable(),
-                        product.getStock(),
-                        product.getProductImageUrl(),
-                        product.getCategory()
-                ));
-    }
-
-    @Override
-    public void deleteProductById(Long id) {
-        if(!productRepository.existsById(id)){
-            throw new RuntimeException("Product not found");
-        }
-        productRepository.deleteById(id);
-    }
-
-
-    private Categorys resolveCategorys(CategoryIdRequest category){
-        return categorysRepository.findById(category.id())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
     }
 }

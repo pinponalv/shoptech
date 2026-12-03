@@ -9,6 +9,7 @@ import com.companny.pinponalv.shoptech.repository.IAddressRepository;
 import com.companny.pinponalv.shoptech.repository.UserSecRepository;
 import com.companny.pinponalv.shoptech.service.IAddressService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,8 +38,12 @@ public class AddressService implements IAddressService {
         address.setNumber(addressRequest.number());
         address.setDescription(addressRequest.description());
 
-        Address savedAddress = addressRepository.save(address);
-        return toAddressResponse(savedAddress);
+        try {
+            Address savedAddress = addressRepository.save(address);
+            return toAddressResponse(savedAddress);
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException("El usuario ya tiene una direccion");
+        }
     }
 
     @Transactional
@@ -71,6 +76,7 @@ public class AddressService implements IAddressService {
         return toAddressResponse(savedAddress);
     }
 
+    @Transactional(readOnly = true)
     @Override
     public AddressResponse getAddress(String email) {
         Address address = addressRepository.findByUserEmail(email).orElseThrow( () -> new RuntimeException("Address not found!") );

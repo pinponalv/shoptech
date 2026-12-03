@@ -6,11 +6,11 @@ import com.companny.pinponalv.shoptech.model.Categorys;
 import com.companny.pinponalv.shoptech.repository.CategorysRepository;
 import com.companny.pinponalv.shoptech.repository.ProductRepository;
 import com.companny.pinponalv.shoptech.service.ICategoryService;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -28,8 +28,11 @@ public class CategoryService implements ICategoryService {
         Categorys category = new Categorys();
         category.setName(request.name().trim());
 
-        Categorys saved = categorysRepository.save(category);
-        return toCategoryResponse(saved);
+        try {
+            return toCategoryResponse(categorysRepository.save(category));
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException("Ya existe una categoria con este nombre");
+        }
     }
 
     @Transactional
@@ -42,22 +45,18 @@ public class CategoryService implements ICategoryService {
         }
 
         category.setName(request.name().trim());
-        Categorys saved = categorysRepository.save(category);
-        return toCategoryResponse(saved);
+        try {
+            return toCategoryResponse(categorysRepository.save(category));
+        } catch (DataIntegrityViolationException e) {
+            throw new IllegalStateException("Ya existe una categoria con ese nombre");
+        }
     }
 
     @Override
     public List<CategoryResponse> getCategories() {
-        List<Categorys> categories = categorysRepository.findAll();
-        List<CategoryResponse> response = new ArrayList<>();
-        for (Categorys category : categories) {
-            CategoryResponse categoryResponse = new  CategoryResponse(
-                    category.getId(),
-                    category.getName()
-            );
-            response.add(categoryResponse);
-        }
-        return response;
+        return categorysRepository.findAll().stream()
+                .map(this::toCategoryResponse)
+                .toList();
     }
 
     @Override
