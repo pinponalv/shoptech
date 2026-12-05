@@ -1,5 +1,7 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ConflictException;
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.CategoryRequest;
 import com.companny.pinponalv.shoptech.dto.CategoryResponse;
 import com.companny.pinponalv.shoptech.model.Categorys;
@@ -22,7 +24,7 @@ public class CategoryService implements ICategoryService {
     @Override
     public CategoryResponse addCategory(CategoryRequest request) {
         if(categorysRepository.existsByName(request.name())){
-            throw new IllegalStateException("Ya existe una categoria con este nombre");
+            throw new ConflictException("Ya existe una categoria con este nombre");
         }
 
         Categorys category = new Categorys();
@@ -31,24 +33,24 @@ public class CategoryService implements ICategoryService {
         try {
             return toCategoryResponse(categorysRepository.save(category));
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException("Ya existe una categoria con este nombre");
+            throw new ConflictException("Ya existe una categoria con este nombre");
         }
     }
 
     @Transactional
     @Override
     public CategoryResponse updateCategory(Long id, CategoryRequest request) {
-        Categorys category = categorysRepository.findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
+        Categorys category = categorysRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
         if(!category.getName().equals(request.name()) && categorysRepository.existsByName(request.name())){
-            throw new IllegalStateException("Ya existe una categoria con ese nombre");
+            throw new ConflictException("Ya existe una categoria con ese nombre");
         }
 
         category.setName(request.name().trim());
         try {
             return toCategoryResponse(categorysRepository.save(category));
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException("Ya existe una categoria con ese nombre");
+            throw new ConflictException("Ya existe una categoria con ese nombre");
         }
     }
 
@@ -62,7 +64,7 @@ public class CategoryService implements ICategoryService {
     @Override
     public CategoryResponse getCategory(Long id) {
         Categorys category = categorysRepository
-                .findById(id).orElseThrow(() -> new RuntimeException("Category not found"));
+                .findById(id).orElseThrow(() -> new ResourceNotFoundException("Category not found"));
         return toCategoryResponse(category);
     }
 
@@ -70,11 +72,11 @@ public class CategoryService implements ICategoryService {
     @Override
     public void deleteCategory(Long id) {
         if(!categorysRepository.existsById(id)){
-            throw new RuntimeException("Category not found!");
+            throw new ResourceNotFoundException("Category not found!");
         }
 
         if(productRepository.existsByCategoryId(id)){
-            throw new IllegalStateException("No se puede eliminar una categoría con productos asociados");
+            throw new ConflictException("No se puede eliminar una categoría con productos asociados");
         }
 
         categorysRepository.deleteById(id);

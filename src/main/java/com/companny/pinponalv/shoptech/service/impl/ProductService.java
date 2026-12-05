@@ -1,5 +1,6 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.CategoryIdRequest;
 import com.companny.pinponalv.shoptech.dto.ProductUpdateRequest;
 import com.companny.pinponalv.shoptech.dto.ProductsRequest;
@@ -50,7 +51,7 @@ public class ProductService implements IProductService {
     @Transactional
     public ProductsResponse updateProduct(Long id, ProductUpdateRequest request) {
         Products product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
         if(request.name() != null){
             product.setName(request.name());
@@ -82,14 +83,14 @@ public class ProductService implements IProductService {
     @Override
     public ProductsResponse findProductById(Long id) {
         Products product = productRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Product not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
         return toProductResponse(product);
     }
 
     @Override
     public Page<ProductsResponse> findAllProductsByCategory(Pageable pageable, Long id) {
         if(!categorysRepository.existsById(id)){
-            throw new RuntimeException("Category not found");
+            throw new ResourceNotFoundException("Category not found");
         }
 
         return productRepository.findByCategoryId(id, pageable).map(this::toProductResponse);
@@ -98,14 +99,14 @@ public class ProductService implements IProductService {
     @Override
     public void deleteProductById(Long id) {
         if(!productRepository.existsById(id)){
-            throw new RuntimeException("Product not found");
+            throw new ResourceNotFoundException("Product not found");
         }
         productRepository.deleteById(id);
     }
 
     private Categorys resolveCategorys(CategoryIdRequest category){
         return categorysRepository.findById(category.id())
-                .orElseThrow(() -> new RuntimeException("Category not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
     }
 
     private ProductsResponse toProductResponse(Products product){

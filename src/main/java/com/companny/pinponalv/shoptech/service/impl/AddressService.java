@@ -1,5 +1,7 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ConflictException;
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.AddressRequest;
 import com.companny.pinponalv.shoptech.dto.AddressResponse;
 import com.companny.pinponalv.shoptech.dto.AddressUpdateRequest;
@@ -25,9 +27,9 @@ public class AddressService implements IAddressService {
     @Override
     public AddressResponse addAddress(String email,AddressRequest addressRequest) {
         if(addressRepository.existsByUserEmail(email)){
-            throw new IllegalStateException("El usuario ya tiene una direccion");
+            throw new ConflictException("El usuario ya tiene una direccion");
         }
-        UserSec user = userSecRepository.findByEmail(email).orElseThrow(() -> new RuntimeException("User not found"));
+        UserSec user = userSecRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
         Address address = new Address();
         address.setUser(user);
@@ -42,7 +44,7 @@ public class AddressService implements IAddressService {
             Address savedAddress = addressRepository.save(address);
             return toAddressResponse(savedAddress);
         } catch (DataIntegrityViolationException e) {
-            throw new IllegalStateException("El usuario ya tiene una direccion");
+            throw new ConflictException("El usuario ya tiene una direccion");
         }
     }
 
@@ -50,7 +52,7 @@ public class AddressService implements IAddressService {
     @Override
     public AddressResponse updateAddress(String email, AddressUpdateRequest addressUpdateRequest) {
         Address address = addressRepository.findByUserEmail(email)
-                .orElseThrow( () -> new RuntimeException("Address not found!") );
+                .orElseThrow( () -> new ResourceNotFoundException("Address not found!") );
 
         if(addressUpdateRequest.street() != null){
             address.setStreet(addressUpdateRequest.street());
@@ -79,14 +81,14 @@ public class AddressService implements IAddressService {
     @Transactional(readOnly = true)
     @Override
     public AddressResponse getAddress(String email) {
-        Address address = addressRepository.findByUserEmail(email).orElseThrow( () -> new RuntimeException("Address not found!") );
+        Address address = addressRepository.findByUserEmail(email).orElseThrow( () -> new ResourceNotFoundException("Address not found!") );
         return toAddressResponse(address);
     }
 
     @Transactional
     @Override
     public void deleteAddress(String email) {
-        Address address = addressRepository.findByUserEmail(email).orElseThrow(() -> new RuntimeException("Address not found"));
+        Address address = addressRepository.findByUserEmail(email).orElseThrow(() -> new ResourceNotFoundException("Address not found"));
         addressRepository.delete(address);
     }
 

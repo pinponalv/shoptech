@@ -1,5 +1,6 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.PermissionRequest;
 import com.companny.pinponalv.shoptech.dto.PermissionResponse;
 import com.companny.pinponalv.shoptech.model.Permission;
@@ -32,7 +33,7 @@ public class PermissionService implements IPermissionService {
     @Override
     public PermissionResponse updatePermission(Long id,PermissionRequest request) {
         Permission permission = permissionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Permission not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Permission not found"));
 
         permission.setPermissionName(request.permission());
         Permission savedPermission = permissionRepository.save(permission);
@@ -46,7 +47,7 @@ public class PermissionService implements IPermissionService {
     @Override
     public PermissionResponse findById(Long id) {
         Permission permission = permissionRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Permission not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Permission not found"));
         return new PermissionResponse(
                 permission.getId(),
                 permission.getPermissionName()
@@ -72,7 +73,7 @@ public class PermissionService implements IPermissionService {
     @Override
     public void deletePermission(Long id) {
         if(!permissionRepository.existsById(id)){
-            throw new RuntimeException("Permission not found");
+            throw new ResourceNotFoundException("Permission not found");
         }
         permissionRepository.deleteById(id);
     }

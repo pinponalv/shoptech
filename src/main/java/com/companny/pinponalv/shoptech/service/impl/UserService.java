@@ -1,5 +1,7 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ConflictException;
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.RoleIdRequest;
 import com.companny.pinponalv.shoptech.dto.UserRequest;
 import com.companny.pinponalv.shoptech.dto.UserResponse;
@@ -37,7 +39,7 @@ public class UserService implements IUserSecService {
 
 
         Roles role = rolesRepository.findById(2L)
-                .orElseThrow(() -> new RuntimeException("role not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("role not found"));
 
         UserSec user = new UserSec();
         user.setName(request.name());
@@ -54,7 +56,7 @@ public class UserService implements IUserSecService {
     @Override
     public UserResponse updateUser(Long id,UserRequest request) {
         UserSec user = userSecRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("user not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("user not found"));
 
         if(request.name() != null){
             user.setName(request.name());
@@ -96,7 +98,7 @@ public class UserService implements IUserSecService {
     @Override
     public UserResponse findById(Long id) {
         UserSec user = userSecRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("user not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("user not found"));
         return userMapper.toResponse(user);
     }
 
@@ -104,7 +106,7 @@ public class UserService implements IUserSecService {
     @Override
     public void delete(Long id) {
         if(!userSecRepository.existsById(id)){
-            throw new RuntimeException("user not found");
+            throw new ResourceNotFoundException("user not found");
         }
         userSecRepository.deleteById(id);
     }
@@ -118,7 +120,7 @@ public class UserService implements IUserSecService {
         Set<Roles> roles = new HashSet<>();
         for(RoleIdRequest role: roleIdRequests){
             Roles readRole = rolesRepository.findById(role.id())
-                    .orElseThrow(() -> new RuntimeException("Role Not Found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Role Not Found"));
             roles.add(readRole);
         }
         return roles;
@@ -127,7 +129,7 @@ public class UserService implements IUserSecService {
 
     private void validateUser(UserRequest userRequest) {
         if(userSecRepository.existsByEmail(userRequest.email())){
-            throw new RuntimeException("Email Already Exists");
+            throw new ConflictException("Email Already Exists");
         }
     }
 

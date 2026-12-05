@@ -1,5 +1,6 @@
 package com.companny.pinponalv.shoptech.service.impl;
 
+import com.companny.pinponalv.shoptech.exception.ResourceNotFoundException;
 import com.companny.pinponalv.shoptech.dto.PermissionIdRequest;
 import com.companny.pinponalv.shoptech.dto.PermissionResponse;
 import com.companny.pinponalv.shoptech.dto.RoleRequest;
@@ -38,7 +39,7 @@ public class RolesService implements IRolesService {
     //TODO: CAMBIAR ESTA EXCEPCION
     @Override
     public RoleResponse updateRole(Long id,RoleRequest roleRequest) {
-        Roles role = rolesRepository.findById(id).orElseThrow(() -> new RuntimeException("Role not found"));
+        Roles role = rolesRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Role not found"));
 
         if(roleRequest.role() != null) {
             role.setRole(roleRequest.role());
@@ -67,14 +68,14 @@ public class RolesService implements IRolesService {
     @Override
     public RoleResponse findById(Long id) {
         Roles role = rolesRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Role not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found"));
         return toRoleResponse(role);
     }
     //TODO: cambiar esta excepcion
     @Override
     public void deleteRole(Long id) {
         if(!rolesRepository.existsById(id)){
-            throw new RuntimeException("Role not found");
+            throw new ResourceNotFoundException("Role not found");
         }
         rolesRepository.deleteById(id);
     }
@@ -84,7 +85,7 @@ public class RolesService implements IRolesService {
         Set<Permission> permissions = new HashSet<>();
         for(PermissionIdRequest permission : permissionId){
             Permission readPermission = permissionRepository.findById(permission.id())
-                    .orElseThrow(() -> new RuntimeException("Permission not found"));
+                    .orElseThrow(() -> new ResourceNotFoundException("Permission not found"));
             permissions.add(readPermission);
         }
         return permissions;
