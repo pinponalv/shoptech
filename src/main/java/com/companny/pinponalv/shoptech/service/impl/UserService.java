@@ -38,7 +38,7 @@ public class UserService implements IUserSecService {
         validateUser(request);
 
 
-        Roles role = rolesRepository.findById(2L)
+        Roles role = rolesRepository.findById(3L)
                 .orElseThrow(() -> new ResourceNotFoundException("role not found"));
 
         UserSec user = new UserSec();
@@ -49,7 +49,9 @@ public class UserService implements IUserSecService {
         user.setPassword(encriptPassword(request.password()));
         user.getRoles().add(role);
 
-        return userMapper.toResponse(user);
+        UserSec savedUser = userSecRepository.save(user);
+
+        return userMapper.toResponse(savedUser);
     }
 
     //TODO: CAMBIAR LA EXCEPCION
