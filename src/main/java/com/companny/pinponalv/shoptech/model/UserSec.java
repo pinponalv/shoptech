@@ -53,7 +53,7 @@ public class UserSec {
     @OneToOne
     @JoinTable(name = "user_carts", joinColumns = @JoinColumn(name = "user_id"),
     inverseJoinColumns = @JoinColumn(name = "cart_id"))
-    private List<Cart> cart;
+    private Cart cart;
 
 
 

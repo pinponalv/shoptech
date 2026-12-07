@@ -7,5 +7,5 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 @Repository
 public interface RefreshTokenRepository extends JpaRepository<RefreshToken, String> {
-    void deleteByExpiresAtBefore(LocalDateTime dateTime);
+    void deleteByExpireAtBefore(LocalDateTime dateTime);
 }

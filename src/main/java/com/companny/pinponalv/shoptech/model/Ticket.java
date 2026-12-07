@@ -23,7 +23,7 @@ public class Ticket {
     private String code;
 
     @OneToOne
-    @JoinTable(name = "ticket-order", joinColumns = @JoinColumn(name = "ticket_id"),
+    @JoinTable(name = "ticket_order", joinColumns = @JoinColumn(name = "ticket_id"),
     inverseJoinColumns = @JoinColumn(name = "order_id"))
     private Orders order;
 

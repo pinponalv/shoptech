@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 @Getter @Setter
 public class RefreshToken {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private String id;
     @ManyToOne()
     @JoinColumn(name = "user_id", nullable = false)
