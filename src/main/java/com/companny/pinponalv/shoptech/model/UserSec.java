@@ -45,9 +45,7 @@ public class UserSec {
     @OneToOne(mappedBy = "user")
     private Address address;
 
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinTable(name = "user_orders", joinColumns = @JoinColumn(name = "user_id"),
-    inverseJoinColumns = @JoinColumn(name = "order_id"))
+    @OneToMany(mappedBy = "user")
     private List<Orders> orders;
 
     @OneToOne

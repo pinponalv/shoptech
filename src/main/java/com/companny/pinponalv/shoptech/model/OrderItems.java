@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "orderdetails")
+@Table(name = "order_details")
 @AllArgsConstructor
 @NoArgsConstructor
 @Getter
@@ -19,9 +19,12 @@ public class OrderItems {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinTable(name = "orderItems_product",  joinColumns = @JoinColumn(name = "orderitems_id"),
-    inverseJoinColumns = @JoinColumn(name = "product_id"))
+    @ManyToOne
+    @JoinColumn(name = "order_id", nullable = false)
+    private Orders orders;
+
+    @ManyToOne
+    @JoinColumn(name = "product_id", nullable = false)
     private Products products;
 
     @Column(nullable = false)

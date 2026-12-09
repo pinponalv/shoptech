@@ -9,6 +9,7 @@ import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -29,8 +30,10 @@ public class Orders {
     @Enumerated(EnumType.STRING)
     private Status status;
 
-    @OneToMany
-    @JoinTable(name = "orders_orderitems", joinColumns = @JoinColumn(name = "orders_id"),
-    inverseJoinColumns = @JoinColumn(name = "orderItems_id"))
-    private List<OrderItems> orderItems;
+    @OneToMany(mappedBy = "orders", cascade = CascadeType.ALL)
+    private List<OrderItems> orderItems = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "user_id", nullable = false)
+    private UserSec user;
 }
